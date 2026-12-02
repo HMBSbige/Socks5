@@ -10,6 +10,7 @@ namespace Socks5;
 /// <remarks>
 /// Equality compares the bytes of the user name and the password, not the memory that holds them, in a time that depends only on their lengths,
 /// so that an authenticator can compare with <c>==</c>.
+/// RFC 1929 calls for 1 to 255 bytes in each field; an empty user name or password is encoded and decoded as well, which a strict peer may reject.
 /// </remarks>
 public readonly record struct Socks5Credential : ISocks5Message<Socks5Credential>
 {

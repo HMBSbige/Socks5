@@ -5,7 +5,10 @@ namespace Socks5;
 /// <summary>
 /// Represents the methods that a client offers (VER, NMETHODS and METHODS, RFC 1928, Sec. 3).
 /// </summary>
-/// <remarks>Equality compares the bytes of the methods, not the memory that holds them.</remarks>
+/// <remarks>
+/// Equality compares the bytes of the methods, not the memory that holds them.
+/// RFC 1928 calls for 1 to 255 methods; a greeting of none is encoded and decoded as well, which a strict peer may reject.
+/// </remarks>
 public readonly record struct Socks5Greeting : ISocks5Message<Socks5Greeting>
 {
 	/// <summary>

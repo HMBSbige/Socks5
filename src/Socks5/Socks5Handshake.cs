@@ -7,8 +7,9 @@ internal static class Socks5Handshake
 	// The length of the scratch buffer that a handshake reads and writes each message in: that of the longest message, a credential.
 	public const int ScratchLength = Socks5Credential.MaxEncodedLength;
 
-	// A request or reply is read up to its first address byte before GetRequiredLength takes over: no valid one is shorter, and without that byte
-	// a read up to the shortest valid length would wait on a shorter invalid message (unknown ATYP, empty domain name) for bytes that never come.
+	// A request or reply is read through the byte after ATYP before GetRequiredLength takes over: whatever its ATYP, no message is shorter,
+	// as two bytes of port follow the address; a read up to the shortest valid length instead would wait on a shorter invalid message
+	// (unknown ATYP, empty domain name) for bytes that never come.
 	public const int HeadLength = 5;
 
 	extension<T>(T transport) where T : struct, ISocks5Transport
