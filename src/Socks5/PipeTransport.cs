@@ -13,8 +13,8 @@ internal readonly struct PipeTransport(IDuplexPipe pipe) : ISocks5Transport
 		ReadResult result = await input.ReadAtLeastAsync(destination.Length, cancellationToken).ConfigureAwait(false);
 		ReadOnlySequence<byte> buffer = result.Buffer;
 
-		// Less than asked for comes back only when the writer completed or the read was canceled.
-		if (buffer.Length < destination.Length)
+		// A canceled read can bring all that was asked for, and less comes back only when the writer completed or the read was canceled.
+		if (result.IsCanceled || buffer.Length < destination.Length)
 		{
 			input.AdvanceTo(buffer.Start);
 			throw result.IsCanceled ? new OperationCanceledException() : new EndOfStreamException();
@@ -33,6 +33,12 @@ internal readonly struct PipeTransport(IDuplexPipe pipe) : ISocks5Transport
 		if (result.IsCanceled)
 		{
 			throw new OperationCanceledException();
+		}
+
+		// A completed reader drops what is written.
+		if (result.IsCompleted)
+		{
+			throw new IOException("The reader of the pipe completed.");
 		}
 	}
 }
