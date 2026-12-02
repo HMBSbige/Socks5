@@ -53,7 +53,14 @@ catch (Exception e) when (e is not OperationCanceledException)
 
 await request.ReplyAsync(Socks5Reply.Succeeded, new Socks5Address(target.LocalEndPoint!), cancellationToken);
 await using NetworkStream upstream = new(target);
-await Task.WhenAll(stream.CopyToAsync(upstream, cancellationToken), upstream.CopyToAsync(stream, cancellationToken));
+await Task.WhenAll(RelayAsync(stream, upstream), RelayAsync(upstream, stream));
+
+// Passes on the end of each direction, which a peer may wait for.
+async Task RelayAsync(NetworkStream from, NetworkStream to)
+{
+    await from.CopyToAsync(to, cancellationToken);
+    to.Socket.Shutdown(SocketShutdown.Send);
+}
 ```
 
 ### UDP
@@ -87,6 +94,35 @@ if (Socks5UdpHeader.Decode(datagram.AsMemory(0, received), out Socks5UdpHeader h
     // header.Address is the sender.
     ReadOnlyMemory<byte> response = datagram.AsMemory(bytesConsumed, received - bytesConsumed);
 }
+```
+
+### Codecs
+
+Each message is a struct with `Encode`, `TryEncode`, `Decode` (an `OperationStatus`) and `GetRequiredLength` (how far to read without reading past the message). Decoded domain names, methods, user names and passwords reference the source rather than a copy, so it must stay unchanged while they are in use.
+
+| Type | Message |
+| --- | --- |
+| `Socks5Greeting` | Methods that the client offers |
+| `Socks5MethodSelection` | Method that the server selects |
+| `Socks5Credential` | User name and password (RFC 1929) |
+| `Socks5PasswordResponse` | Authentication status |
+| `Socks5Request` | Command and destination |
+| `Socks5Response` | Reply and bound address |
+| `Socks5UdpHeader` | Header of a UDP datagram |
+| `Socks5Address` | Address and port, also to and from `EndPoint` and `SocketAddress` |
+
+```csharp
+// Reads one request from a stream, and nothing past it.
+byte[] buffer = new byte[Socks5Request.MaxEncodedLength];
+int length = 0;
+
+for (int required = Socks5Request.GetRequiredLength([]); required > length; required = Socks5Request.GetRequiredLength(buffer.AsSpan(0, length)))
+{
+    await stream.ReadExactlyAsync(buffer.AsMemory(length, required - length), cancellationToken);
+    length = required;
+}
+
+OperationStatus status = Socks5Request.Decode(buffer.AsMemory(0, length), out Socks5Request request, out _);
 ```
 
 ## Not supported
