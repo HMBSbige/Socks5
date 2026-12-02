@@ -1,0 +1,22 @@
+<Solution>
+  <Folder Name="/Solution Items/">
+    <File Path=".editorconfig" />
+    <File Path=".gitattributes" />
+    <File Path=".gitignore" />
+    <File Path="Directory.Build.props" />
+    <File Path="LICENSE" />
+    <File Path="NuGet.Config" />
+    <File Path="README.md" />
+    <File Path=".github\renovate.json" />
+    <File Path=".github\workflows\CI.yml" />
+    <File Path=".github\workflows\release.yml" />
+    <File Path="Directory.Packages.props" />
+    <File Path="global.json" />
+  </Folder>
+  <Folder Name="/src/">
+    <Project Path="src\Socks5\Socks5.csproj" />
+  </Folder>
+  <Folder Name="/test/">
+    <Project Path="test\Socks5.Tests\Socks5.Tests.csproj" />
+  </Folder>
+</Solution>

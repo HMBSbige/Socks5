@@ -1,0 +1,26 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <Description>SOCKS5 (RFC 1928) with username/password authentication (RFC 1929): allocation-free message codecs, and client and server handshakes over a stream or pipe that is already connected.</Description>
+    <PackageTags>socks;socks5;proxy;rfc1928;rfc1929</PackageTags>
+    <IsAotCompatible>true</IsAotCompatible>
+    <Authors>HMBSbige</Authors>
+    <Copyright>Copyright © HMBSbige</Copyright>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+    <PackageProjectUrl>https://github.com/HMBSbige/Socks5</PackageProjectUrl>
+    <RepositoryUrl>https://github.com/HMBSbige/Socks5</RepositoryUrl>
+
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <PublishRepositoryUrl>true</PublishRepositoryUrl>
+
+    <DebugType>embedded</DebugType>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <None Include="../../README.md" Pack="true" PackagePath="" />
+  </ItemGroup>
+
+</Project>
