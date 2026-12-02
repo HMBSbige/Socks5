@@ -458,7 +458,8 @@ public readonly record struct Socks5Address : ISocks5Message<Socks5Address>, ISp
 			int dot = text.IndexOf((byte)'.');
 			ReadOnlySpan<byte> octet = dot < 0 ? text : text.Slice(0, dot);
 
-			if (octet is [(byte)'0', _, ..] || !byte.TryParse(octet, NumberStyles.None, CultureInfo.InvariantCulture, out ipAddress[i]))
+			// byte.TryParse ignores trailing NULs.
+			if (octet is [(byte)'0', _, ..] || octet.ContainsAnyExceptInRange((byte)'0', (byte)'9') || !byte.TryParse(octet, NumberStyles.None, CultureInfo.InvariantCulture, out ipAddress[i]))
 			{
 				return false;
 			}

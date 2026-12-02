@@ -22,6 +22,8 @@ public sealed class Socks5AddressTests
 	[Arguments("1.2.3.4.5", Socks5AddressType.DomainName, "1.2.3.4.5:80")]
 	[Arguments("1.2.3.", Socks5AddressType.DomainName, "1.2.3.:80")]
 	[Arguments("+1.2.3.4", Socks5AddressType.DomainName, "+1.2.3.4:80")]
+	[Arguments("1.2.3.4\0", Socks5AddressType.DomainName, "1.2.3.4\0:80")]
+	[Arguments("1\0.2.3.4", Socks5AddressType.DomainName, "1\0.2.3.4:80")]
 	[Arguments("a:b", Socks5AddressType.DomainName, "a:b:80")]
 	[Arguments("example.com", Socks5AddressType.DomainName, "example.com:80")]
 	[Arguments("bücher.example", Socks5AddressType.DomainName, "bücher.example:80")]
