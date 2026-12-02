@@ -114,13 +114,25 @@ internal sealed class SingBox : IAsyncDisposable
 		try
 		{
 			process.Start();
-			await process.StandardOutput.ReadToEndAsync();
-			await process.WaitForExitAsync().WaitAsync(StartTimeout);
-			return process.ExitCode is 0;
 		}
 		catch (Win32Exception)
 		{
 			return false;
+		}
+
+		// The output is read to its end, so that a full pipe cannot hold the process up.
+		Task exited = Task.WhenAll(process.StandardOutput.ReadToEndAsync(), process.WaitForExitAsync());
+
+		try
+		{
+			await exited.WaitAsync(StartTimeout);
+			return process.ExitCode is 0;
+		}
+		catch (TimeoutException)
+		{
+			process.Kill(entireProcessTree: true);
+			await exited;
+			throw new TimeoutException($"sing-box version did not exit within {StartTimeout}.");
 		}
 	}
 

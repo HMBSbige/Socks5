@@ -62,7 +62,7 @@ public sealed class SingBoxInteropTests(string? password)
 
 		await Assert.That(status).IsEqualTo(OperationStatus.Done);
 		await Assert.That(received).IsEqualTo(header);
-		await Assert.That(buffer.AsSpan(headerLength, length - headerLength).ToArray()).IsEquivalentTo(Payload);
+		await Assert.That(Convert.ToHexString(buffer, headerLength, length - headerLength)).IsEqualTo(Convert.ToHexString(Payload));
 	}
 
 	[Test]
@@ -97,6 +97,6 @@ public sealed class SingBoxInteropTests(string? password)
 		byte[] echoed = new byte[Payload.Length];
 		await stream.ReadExactlyAsync(echoed, cancellationToken);
 
-		await Assert.That(echoed).IsEquivalentTo(Payload);
+		await Assert.That(Convert.ToHexString(echoed)).IsEqualTo(Convert.ToHexString(Payload));
 	}
 }
